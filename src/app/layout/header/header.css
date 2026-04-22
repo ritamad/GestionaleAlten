@@ -1,0 +1,123 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px 0 0;
+  height: 64px;
+  width: 100%;
+  background-color: #ffe600;
+}
+
+/* LEFT */
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+/* CENTER */
+.header-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.header-center > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.title {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+}
+
+/* RIGHT */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+img {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+}
+
+.theme-icon {
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ===================== */
+/* 🌙 DARK MODE */
+/* ===================== */
+
+:host-context(.dark-mode) .header {
+  background: linear-gradient(90deg, #1e1e1e, #2a2a2a);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+:host-context(.dark-mode) .title,
+:host-context(.dark-mode) .subtitle {
+  color: #ffffff;
+}
+
+:host-context(.dark-mode) .theme-icon,
+:host-context(.dark-mode) .pi-user {
+  color: #ffffff;
+}
+
+
+:host ::ng-deep .p-menu {
+  min-width: 160px;
+  border-radius: 8px;
+
+  .p-menuitem-link {
+    gap: 0.75rem;
+  }
+
+  .p-menuitem:last-child .p-menuitem-link {
+    color: var(--p-red-500);
+
+    .p-menuitem-icon {
+      color: var(--p-red-500);
+    }
+  }
+}
+
+:host ::ng-deep .avatar-light.p-avatar {
+  background-color: #ffe600;
+  color: #000000;
+}
+
+/* Rimuove l'aspetto "disabilitato" dalla voce header */
+:host ::ng-deep .user-header-item.p-disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+:host ::ng-deep .user-menu-header {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0;
+}
+
+:host ::ng-deep .user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+:host ::ng-deep .user-role {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}

@@ -1,0 +1,304 @@
+@if (loading()) {
+  <p-table [value]="[1, 2, 3, 4, 5]" [tableStyle]="{ 'min-width': '50rem' }">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Next Check</th>
+        <th>Expiry Date</th>
+        <th>Available Quantity</th>
+        <th>Minimum Quantity</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body">
+      <tr>
+        <td><p-skeleton /></td>
+        <td><p-skeleton width="60%" /></td>
+        <td><p-skeleton width="70%" /></td>
+        <td><p-skeleton width="70%" /></td>
+        <td><p-skeleton width="40%" styleClass="mx-auto" /></td>
+        <td><p-skeleton width="40%" styleClass="mx-auto" /></td>
+      </tr>
+    </ng-template>
+  </p-table>
+} @else {
+  <p-table
+    [value]="mode() === 'edit' ? editableItems() : items()"
+    [tableStyle]="{ 'min-width': '50rem' }"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Next Check</th>
+        <th>Expiry Date</th>
+        <th>Available Quantity</th>
+        <th>Minimum Quantity</th>
+        @if (mode() === 'delete') {
+          <th>Actions</th>
+        }
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+      <tr>
+        <td>
+          @if (mode() === 'edit') {
+            <input pInputText [(ngModel)]="editableItems()[rowIndex].name" />
+          } @else {
+            {{ item.name }}
+          }
+        </td>
+
+        <td>{{ item | statusLabel }}</td>
+
+        <td>
+          @if (mode() === 'edit') {
+            <input
+              type="date"
+              [ngModel]="
+                editableItems()[rowIndex].nextCheck
+                  ? (editableItems()[rowIndex].nextCheck | date: 'yyyy-MM-dd')
+                  : ''
+              "
+              (ngModelChange)="
+                editableItems()[rowIndex].nextCheck = $event ? $any($event) : undefined
+              "
+            />
+          } @else {
+            {{ item.nextCheck ? (item.nextCheck | date: 'dd/MM/yyyy') : '—' }}
+          }
+        </td>
+
+        <td>
+          @if (mode() === 'edit') {
+            <input
+              type="date"
+              [ngModel]="
+                editableItems()[rowIndex].expiring
+                  ? (editableItems()[rowIndex].expiring | date: 'yyyy-MM-dd')
+                  : ''
+              "
+              (ngModelChange)="
+                editableItems()[rowIndex].expiring = $event ? $any($event) : undefined
+              "
+            />
+          } @else {
+            {{ item.expiring ? (item.expiring | date: 'dd/MM/yyyy') : '—' }}
+          }
+        </td>
+
+        <td>
+          @if (mode() === 'edit') {
+            <div style="display: flex; align-items: center; gap: 8px; overflow: visible">
+              <p-button
+                icon="pi pi-minus-circle"
+                severity="danger"
+                [rounded]="true"
+                size="small"
+                (onClick)="openRemoveDialog(rowIndex)"
+              />
+              <p-inputnumber
+                [(ngModel)]="editableItems()[rowIndex].quantity"
+                [showButtons]="true"
+                [min]="0"
+                buttonLayout="horizontal"
+                spinnerMode="horizontal"
+                incrementButtonIcon="pi pi-plus"
+                decrementButtonIcon="pi pi-minus"
+              />
+              <p-button
+                icon="pi pi-plus-circle"
+                severity="success"
+                [rounded]="true"
+                size="small"
+                (onClick)="openAddDialog(rowIndex)"
+              />
+            </div>
+          } @else {
+            {{ item.quantity }}
+          }
+        </td>
+
+        <td>
+          @if (mode() === 'edit') {
+            <p-inputnumber
+              [(ngModel)]="editableItems()[rowIndex].minQuantity"
+              [showButtons]="true"
+              [min]="1"
+              buttonLayout="horizontal"
+              spinnerMode="horizontal"
+              incrementButtonIcon="pi pi-plus"
+              decrementButtonIcon="pi pi-minus"
+            />
+          } @else {
+            {{ item.minQuantity }}
+          }
+        </td>
+
+        @if (mode() === 'delete') {
+          <td>
+            <p-button
+              icon="pi pi-trash"
+              severity="danger"
+              [rounded]="true"
+              (onClick)="confirmDelete(item)"
+            />
+          </td>
+        }
+      </tr>
+    </ng-template>
+  </p-table>
+}
+
+<app-options (onAdd)="handleAdd()" (onEdit)="handleEdit()" (onDelete)="handleDelete()" />
+
+@if (mode() === 'edit') {
+  <div class="edit-actions">
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      severity="secondary"
+      (click)="cancelEdit()"
+    ></button>
+    <button pButton type="button" label="Save Changes" (click)="saveEdit()"></button>
+  </div>
+}
+
+<p-dialog
+  header="Add Item"
+  [visible]="dialogVisible()"
+  [modal]="true"
+  [style]="{ width: '30rem' }"
+  (visibleChange)="dialogVisible.set($event)"
+>
+  <div class="form-field">
+    <label for="name">Name</label>
+    <input
+      id="name"
+      pInputText
+      required
+      #nameRef="ngModel"
+      [ngModel]="newItem().name"
+      (ngModelChange)="newItem.set({ ...newItem(), name: $event })"
+    />
+    @if (nameRef.invalid && nameRef.touched) {
+      <small class="error-text">Il nome è obbligatorio</small>
+    }
+  </div>
+  <div class="form-field">
+    <label for="nextCheck">Next Check</label>
+    <p-datepicker
+      id="nextCheck"
+      [showIcon]="true"
+      [ngModel]="newItem().nextCheck"
+      (ngModelChange)="newItem.set({ ...newItem(), nextCheck: $event })"
+    />
+  </div>
+  <div class="form-field">
+    <label for="expiring">Expiry Date</label>
+    <p-datepicker
+      id="expiring"
+      [showIcon]="true"
+      [ngModel]="newItem().expiring"
+      (ngModelChange)="newItem.set({ ...newItem(), expiring: $event })"
+    />
+  </div>
+  <div class="form-field">
+    <label for="quantity">Available Quantity</label>
+    <p-inputnumber
+      inputId="quantity"
+      [ngModel]="newItem().quantity"
+      (ngModelChange)="newItem.set({ ...newItem(), quantity: $event })"
+      [showButtons]="true"
+      [min]="0"
+      buttonLayout="horizontal"
+      spinnerMode="horizontal"
+      incrementButtonIcon="pi pi-plus"
+      decrementButtonIcon="pi pi-minus"
+    />
+  </div>
+  <div class="form-field">
+    <label for="minQuantity">Minimum Quantity</label>
+    <p-inputnumber
+      inputId="minQuantity"
+      [ngModel]="newItem().minQuantity"
+      (ngModelChange)="newItem.set({ ...newItem(), minQuantity: $event })"
+      [showButtons]="true"
+      [min]="1"
+      buttonLayout="horizontal"
+      spinnerMode="horizontal"
+      incrementButtonIcon="pi pi-plus"
+      decrementButtonIcon="pi pi-minus"
+    />
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      severity="secondary"
+      (click)="dialogVisible.set(false)"
+    ></button>
+    <button
+      pButton
+      type="button"
+      label="Save"
+      [disabled]="nameRef.invalid"
+      (click)="saveNewItem()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Add Quantity"
+  [visible]="addQtyVisible()"
+  [modal]="true"
+  [style]="{ width: '20rem' }"
+  (visibleChange)="addQtyVisible.set($event)"
+>
+  <div class="form-field">
+    <label>Quantity to add</label>
+    <p-inputnumber
+      [(ngModel)]="qtyAmount"
+      [min]="1"
+      [showButtons]="true"
+      buttonLayout="horizontal"
+      spinnerMode="horizontal"
+      incrementButtonIcon="pi pi-plus"
+      decrementButtonIcon="pi pi-minus"
+    />
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancel" severity="secondary" (onClick)="addQtyVisible.set(false)" />
+    <p-button label="Add" severity="success" (onClick)="confirmAddQty()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Remove Quantity"
+  [visible]="removeQtyVisible()"
+  [modal]="true"
+  [style]="{ width: '20rem' }"
+  (visibleChange)="removeQtyVisible.set($event)"
+>
+  <div class="form-field">
+    <label>Quantity to remove</label>
+    <p-inputnumber
+      [(ngModel)]="qtyAmount"
+      [min]="1"
+      [showButtons]="true"
+      buttonLayout="horizontal"
+      spinnerMode="horizontal"
+      incrementButtonIcon="pi pi-plus"
+      decrementButtonIcon="pi pi-minus"
+    />
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancel" severity="secondary" (onClick)="removeQtyVisible.set(false)" />
+    <p-button label="Remove" severity="danger" (onClick)="confirmRemoveQty()" />
+  </ng-template>
+</p-dialog>
+
+<p-confirmdialog />

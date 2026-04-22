@@ -1,0 +1,196 @@
+Contenitore della Griglia
+/* .categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 per riga */
+  /* gap: 2rem; /* Spazio generoso tra le card */
+  /* padding: 2rem;  */ 
+  /* background: linear-gradient(
+    135deg,
+    #f5f7fa 0%,
+    #c3cfe2 100%
+  ); Sfondo per far risaltare il vetro */
+  /* min-height: 100vh;
+} */
+
+/* Personalizzazione del Bottone PrimeNG come Card */
+/* :host ::ng-deep .category-glass-card {
+  width: 100%;
+  height: 200px; */
+  /* background: rgba(255, 255, 255, 0.2); Sfondo semi-trasparente */
+  /* backdrop-filter: blur(10px); /* Effetto sfocato (Glass) */
+  /* -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3); /* Bordino leggero */
+  /* border-radius: 20px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+  color: #6d1fbb;
+  transition: all 0.3s ease; */
+
+  /* Contenuto interno del bottone */
+  /* .p-button {
+    background: transparent !important;
+    border: none !important;
+    color: inherit !important;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    gap: 1rem;
+
+    .p-button-icon {
+      font-size: 2.5rem; /* Icona bella grande */
+  /*  } 
+
+    /* .p-button-label {
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  }  */
+
+  /* Effetto Hover */
+  /* &:not(.p-disabled):hover {
+    transform: translateY(-10px);
+    background: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+  } */
+
+  /* Stato Disabilitato */
+  /* &.p-disabled {
+    opacity: 0.5;
+    filter: grayscale(1);
+    cursor: not-allowed;
+  }
+} */
+
+/* Responsive: 2 per riga su tablet, 1 su mobile */
+/* @media (max-width: 1024px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+} */
+
+/* --- 1. IL CONTENITORE A GRIGLIA --- */
+/* --- 1. IL CONTENITORE A GRIGLIA --- */
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 bottoni uguali sulla stessa riga */
+    gap: 24px;
+    width: 100%;
+}
+
+/* Fondamentale: Targetizza il nuovo nome della griglia (.categories-grid) */
+.categories-grid p-button {
+    display: block; /* Impedisce ad Angular di mandare a capo i tag */
+    height: 100%;
+}
+
+/* --- 2. LO STILE DELLA CARD (GLASSMORPHISM) --- */
+:host ::ng-deep .p-button.category-glass-card {
+    width: 100%;
+    height: 100%;
+    min-height: 180px; /* Dà la forma a "scheda" bella grande */
+    background: var(--p-surface-card) !important;
+    border: none !important;
+    border-radius: 20px !important;
+    color: var(--p-text-color) !important;
+    box-shadow: 
+        6px 6px 16px rgba(0, 0, 0, 0.1), 
+        -4px -4px 12px rgba(255, 255, 255, 0.7);
+    transition: all 0.3s ease;
+    
+    /* Layout interno corretto come da screenshot */
+    display: flex;
+    flex-direction: column; /* Mette l'icona SOPRA il testo */
+    align-items: flex-start; /* Allinea a sinistra (come nello screen) */
+    justify-content: center; /* Centra il blocco verticalmente */
+    padding: 2rem;
+    gap: 1rem; /* Spazio tra icona e testo */
+    cursor: pointer;
+}
+
+/* Ingrandiamo un po' l'icona per farla risaltare come nell'immagine */
+:host ::ng-deep .p-button.category-glass-card .p-button-icon {
+    font-size: 2rem !important; 
+    margin: 0 !important;
+}
+
+:host ::ng-deep .p-button.category-glass-card .p-button-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+:host ::ng-deep .p-button.category-glass-card:hover:not(:disabled) {
+    transform: translateY(-6px);
+    box-shadow: 
+        8px 8px 20px rgba(0, 0, 0, 0.15), 
+        -4px -4px 14px rgba(255, 255, 255, 0.8) !important;
+}
+
+:host ::ng-deep .p-button.category-glass-card:disabled {
+    opacity: 0.5;
+    filter: grayscale(1);
+    cursor: not-allowed;
+}
+
+/* --- 3. CORREZIONE OMBRE PER IL TEMA SCURO --- */
+:host-context(.dark-mode) ::ng-deep .p-button.category-glass-card {
+    box-shadow: 
+        6px 6px 16px rgba(0, 0, 0, 0.6), 
+        -4px -4px 12px rgba(255, 255, 255, 0.03); 
+}
+
+:host-context(.dark-mode) ::ng-deep .p-button.category-glass-card:hover:not(:disabled) {
+    box-shadow: 
+        8px 8px 20px rgba(0, 0, 0, 0.8), 
+        -4px -4px 14px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* --- 1. IL CONTENITORE (FLEXBOX FORZATO) --- */
+.categories-grid {
+    display: flex !important;
+    flex-direction: row !important; /* Forza l'orizzontale */
+    flex-wrap: nowrap !important; /* VIETA assolutamente di andare a capo */
+    gap: 24px;
+    width: 100%;
+}
+
+/* --- 2. IL TAG P-BUTTON DI ANGULAR --- */
+.categories-grid p-button {
+    flex: 1 1 0 !important; /* Obbliga i 4 bottoni a dividersi matematicamente lo spazio */
+    display: block !important;
+    min-width: 0; /* Previene problemi di overflow in Flexbox */
+}
+
+/* --- 3. LO STILE DELLA CARD (Lascialo com'era nell'ultimo messaggio) --- */
+:host ::ng-deep .p-button.category-glass-card {
+    width: 100%;
+    height: 100%;
+    min-height: 180px; 
+    /* ... il resto del tuo CSS per i colori, flex-direction: column e ombre ... */
+}
+
+:host ::ng-deep .p-button.category-glass-card {
+    /* ... altri stili ... */
+    min-width: 300px;
+    min-height: 260px; /* ALZATO: Prova 240px o 260px per farli belli alti */
+    padding: 2.5rem;   /* AUMENTATO: Dà più spazio vuoto all'interno, facendoli sembrare più grandi */
+    gap: 1.5rem;       /* AUMENTATO: Allontana un po' di più l'icona dal testo */
+    
+    /* ... resto degli stili ... */
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
